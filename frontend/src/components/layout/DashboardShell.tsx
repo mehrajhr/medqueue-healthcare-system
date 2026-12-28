@@ -11,7 +11,7 @@ import { dashboardPath, getCurrentUser, signOut, type UserAccount, type UserRole
 const navItems: Record<UserRole, { href: string; label: string; icon: typeof LayoutDashboard }[]> = {
   PATIENT: [{ href: '/patient', label: 'Appointments', icon: CalendarDays }],
   DOCTOR: [{ href: '/doctor', label: 'Consultation', icon: Stethoscope }],
-  RECEPTIONIST: [{ href: '/receptionist', label: 'Branch queue', icon: UsersRound }],
+  RECEPTIONIST: [{ href: '/receptionist', label: 'Branch queue', icon: UsersRound }, { href: '/admin/audit', label: 'Audit feed', icon: ClipboardList }],
   ADMIN: [{ href: '/admin', label: 'Overview', icon: LayoutDashboard }, { href: '/admin/audit', label: 'Audit logs', icon: ClipboardList }],
 };
 
