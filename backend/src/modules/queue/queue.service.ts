@@ -2,6 +2,7 @@ import { AppointmentStatus, Prisma, QueueStatus, Role } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../utils/AppError';
 import { emitDoctorUpdate, emitQueueUpdate } from '../../socket';
+import { recordAudit } from '../audit/audit.service';
 import type { QueueActionActor } from './queue.interface';
 
 const dateValue = (value: string) => new Date(`${value}T00:00:00.000Z`);
@@ -41,7 +42,9 @@ export async function callNext(doctorId: string, date: string, actor: QueueActio
         if (active) throw new AppError('Complete the current consultation before calling another patient.', 409, 'CONSULTATION_ACTIVE');
         const waiting = await tx.queueEntry.findFirst({ where: { doctorId, queueDate: dateValue(date), status: QueueStatus.WAITING }, orderBy: { serial: 'asc' } });
         if (!waiting) throw new AppError('There are no patients waiting in this queue.', 404, 'QUEUE_EMPTY');
-        return tx.queueEntry.update({ where: { id: waiting.id }, data: { status: QueueStatus.IN_CONSULTATION, calledAt: new Date() }, select: { id: true, serial: true, status: true, calledAt: true, doctorId: true } });
+        const updated = await tx.queueEntry.update({ where: { id: waiting.id }, data: { status: QueueStatus.IN_CONSULTATION, calledAt: new Date() }, select: { id: true, serial: true, status: true, calledAt: true, doctorId: true } });
+        await recordAudit(tx, { actorId: actor.id, role: actor.role as Role, action: 'queue.patient_called', entity: 'queueEntry', entityId: updated.id, branchId: doctor.branchId, previousState: { status: waiting.status }, newState: { status: updated.status, serial: updated.serial } });
+        return updated;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       broadcast(doctorId, doctor.branchId, date, 'queue:called', { entryId: next.id, serial: next.serial, status: next.status, calledAt: next.calledAt });
       return next;
@@ -64,6 +67,7 @@ async function transition(entryId: string, target: QueueStatus, actor: QueueActi
     if (changed.count !== 1) throw new AppError(target === QueueStatus.COMPLETED ? 'Only a patient in consultation can be completed.' : 'Only a waiting patient can be marked no-show.', 409, 'INVALID_QUEUE_STATE');
     const entry = await tx.queueEntry.findUniqueOrThrow({ where: { id: entryId }, select: { id: true, doctorId: true, queueDate: true, serial: true, status: true } });
     await tx.appointment.update({ where: { id: found.appointmentId }, data: { status: target === QueueStatus.COMPLETED ? AppointmentStatus.COMPLETED : AppointmentStatus.NO_SHOW } });
+    await recordAudit(tx, { actorId: actor.id, role: actor.role as Role, action: target === QueueStatus.COMPLETED ? 'queue.patient_completed' : 'queue.patient_no_show', entity: 'queueEntry', entityId: entry.id, branchId: found.doctor.branchId, previousState: { status: expected }, newState: { status: entry.status, serial: entry.serial } });
     return entry;
   });
   const day = result.queueDate.toISOString().slice(0, 10);

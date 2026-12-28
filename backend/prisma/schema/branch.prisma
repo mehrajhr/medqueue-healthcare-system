@@ -7,6 +7,7 @@ model Branch {
   isActive  Boolean  @default(true)
   users     User[]
   doctors   Doctor[]
+  auditLogs AuditLog[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

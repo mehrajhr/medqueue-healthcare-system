@@ -2,6 +2,8 @@ model AuditLog {
   id            String   @id @default(cuid())
   actorId       String
   actor         User     @relation(fields: [actorId], references: [id])
+  branchId      String?
+  branch        Branch?  @relation(fields: [branchId], references: [id])
   role          Role
   action        String
   entity        String
@@ -12,4 +14,5 @@ model AuditLog {
 
   @@index([entity, entityId, createdAt])
   @@index([actorId, createdAt])
+  @@index([branchId, createdAt])
 }

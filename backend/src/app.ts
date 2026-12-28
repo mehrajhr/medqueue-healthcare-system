@@ -6,6 +6,7 @@ import branchRoutes from './modules/branches/branches.route';
 import doctorRoutes from './modules/doctors/doctors.route';
 import appointmentRoutes from './modules/appointments/appointments.route';
 import queueRoutes from './modules/queue/queue.route';
+import auditRoutes from './modules/audit/audit.route';
 import { errorHandler } from './middlewares/errorHandler';
 
 export const app = express();
@@ -18,5 +19,6 @@ app.use('/api/branches', branchRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
+app.use('/api/audit', auditRoutes);
 app.use((_req, res) => res.status(404).json({ success: false, message: 'Route not found.' }));
 app.use(errorHandler);

@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "MedQueue API",
+    "description": "Core authentication, directory, appointment booking, queue control and audit endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "token", "value": "" },
+    { "key": "doctorId", "value": "doctor-samira" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "entryId", "value": "" }
+  ],
+  "item": [
+    { "name": "Auth", "item": [
+      { "name": "Register patient", "request": { "method": "POST", "url": "{{baseUrl}}/auth/register", "body": { "mode": "raw", "raw": "{\"name\":\"Demo Patient\",\"email\":\"patient@example.test\",\"password\":\"StrongPassword123!\"}", "options": { "raw": { "language": "json" } } } } },
+      { "name": "Login", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"admin@medqueue.demo\",\"password\":\"MedQueueDemo2026!\"}", "options": { "raw": { "language": "json" } } } } },
+      { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+      { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } }
+    ] },
+    { "name": "Branches and doctors", "item": [
+      { "name": "List branches", "request": { "method": "GET", "url": "{{baseUrl}}/branches" } },
+      { "name": "List doctors", "request": { "method": "GET", "url": "{{baseUrl}}/doctors" } },
+      { "name": "Create doctor (admin)", "request": { "method": "POST", "url": "{{baseUrl}}/doctors", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "body": { "mode": "raw", "raw": "{\"name\":\"Dr. Example\",\"email\":\"doctor@example.test\",\"password\":\"StrongPassword123!\",\"branchId\":\"branch-chattogram\",\"department\":\"Cardiology\",\"specialty\":\"Cardiology\"}", "options": { "raw": { "language": "json" } } } } }
+    ] },
+    { "name": "Appointments", "item": [
+      { "name": "Book appointment (patient)", "request": { "method": "POST", "url": "{{baseUrl}}/appointments", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "body": { "mode": "raw", "raw": "{\"doctorId\":\"{{doctorId}}\",\"appointmentDate\":\"2027-01-10\",\"slotTime\":\"09:00\"}", "options": { "raw": { "language": "json" } } } } },
+      { "name": "List appointments", "request": { "method": "GET", "url": "{{baseUrl}}/appointments", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+      { "name": "Cancel appointment", "request": { "method": "DELETE", "url": "{{baseUrl}}/appointments/{{appointmentId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } }
+    ] },
+    { "name": "Queue", "item": [
+      { "name": "Public doctor queue", "request": { "method": "GET", "url": "{{baseUrl}}/queue/doctor/{{doctorId}}?date=2027-01-10" } },
+      { "name": "My queue entries", "request": { "method": "GET", "url": "{{baseUrl}}/queue/mine?date=2027-01-10", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+      { "name": "Call next patient", "request": { "method": "POST", "url": "{{baseUrl}}/queue/doctor/{{doctorId}}/call-next?date=2027-01-10", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+      { "name": "Complete consultation", "request": { "method": "PATCH", "url": "{{baseUrl}}/queue/entries/{{entryId}}/complete", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+      { "name": "Mark no-show", "request": { "method": "PATCH", "url": "{{baseUrl}}/queue/entries/{{entryId}}/no-show", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } }
+    ] },
+    { "name": "Audit", "item": [
+      { "name": "List audit logs", "request": { "method": "GET", "url": "{{baseUrl}}/audit?page=1&limit=25", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } }
+    ] }
+  ]
+}

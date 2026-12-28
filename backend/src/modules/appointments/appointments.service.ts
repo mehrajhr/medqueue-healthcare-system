@@ -2,6 +2,7 @@ import { AppointmentStatus, DoctorEmergency, Prisma, QueueStatus, Role } from '@
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../utils/AppError';
 import { emitQueueUpdate } from '../../socket';
+import { recordAudit } from '../audit/audit.service';
 import type { AppointmentActor, AppointmentListFilter, CreateAppointmentInput } from './appointments.interface';
 
 const conflictMessage = 'This slot was just booked by another patient. Please choose another time.';
@@ -23,6 +24,7 @@ export async function bookAppointment(patientId: string, input: CreateAppointmen
         const appointment = await tx.appointment.create({ data: { patientId, doctorId: doctor.id, appointmentDate, slotTime: input.slotTime } });
         const last = await tx.queueEntry.findFirst({ where: { doctorId: doctor.id, queueDate: appointmentDate }, orderBy: { serial: 'desc' }, select: { serial: true } });
         const queueEntry = await tx.queueEntry.create({ data: { appointmentId: appointment.id, doctorId: doctor.id, queueDate: appointmentDate, serial: (last?.serial ?? 0) + 1, status: QueueStatus.WAITING } });
+        await recordAudit(tx, { actorId: patientId, role: Role.PATIENT, action: 'appointment.created', entity: 'appointment', entityId: appointment.id, branchId: doctor.branchId, newState: { doctorId: doctor.id, appointmentDate: input.appointmentDate, slotTime: input.slotTime, status: appointment.status, serial: queueEntry.serial } });
         return { appointment, queueEntry, branchId: doctor.branchId };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5000, timeout: 10000 });
       emitQueueUpdate(input.doctorId, input.appointmentDate, 'queue:updated', { doctorId: input.doctorId, date: input.appointmentDate, reason: 'appointment-booked', queueEntry: created.queueEntry });
@@ -55,7 +57,11 @@ export async function cancelAppointment(appointmentId: string, actor: Appointmen
     if (appointment.status !== AppointmentStatus.CONFIRMED) throw new AppError('Only confirmed appointments can be cancelled.', 409, 'INVALID_APPOINTMENT_STATE');
     if (appointment.queueEntry?.status === QueueStatus.IN_CONSULTATION || appointment.queueEntry?.status === QueueStatus.COMPLETED) throw new AppError('An active or completed consultation cannot be cancelled.', 409, 'INVALID_APPOINTMENT_STATE');
     const updated = await tx.appointment.update({ where: { id: appointmentId }, data: { status: AppointmentStatus.CANCELLED }, include: { queueEntry: true } });
-    if (appointment.queueEntry && appointment.queueEntry.status === QueueStatus.WAITING) await tx.queueEntry.delete({ where: { id: appointment.queueEntry.id } });
+    if (appointment.queueEntry && appointment.queueEntry.status === QueueStatus.WAITING) {
+      await tx.queueEntry.update({ where: { id: appointment.queueEntry.id }, data: { status: QueueStatus.CANCELLED } });
+      await recordAudit(tx, { actorId: actor.id, role: actor.role, action: 'queue.entry_cancelled', entity: 'queueEntry', entityId: appointment.queueEntry.id, branchId: appointment.doctor.branchId, previousState: { status: appointment.queueEntry.status }, newState: { status: QueueStatus.CANCELLED, serial: appointment.queueEntry.serial } });
+    }
+    await recordAudit(tx, { actorId: actor.id, role: actor.role, action: 'appointment.cancelled', entity: 'appointment', entityId: appointment.id, branchId: appointment.doctor.branchId, previousState: { status: appointment.status, slotTime: appointment.slotTime }, newState: { status: updated.status } });
     return { appointment: updated, doctorId: appointment.doctorId, branchId: appointment.doctor.branchId, date: appointment.appointmentDate.toISOString().slice(0, 10) };
   });
   emitQueueUpdate(result.doctorId, result.date, 'queue:updated', { doctorId: result.doctorId, date: result.date, reason: 'appointment-cancelled', appointmentId });
