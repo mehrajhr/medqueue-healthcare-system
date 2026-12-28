@@ -8,10 +8,19 @@ model Doctor {
   specialty    String
   slotDuration Int           @default(20)
   isAvailable  Boolean       @default(true)
+  schedule     Json?
+  emergency    DoctorEmergency @default(NONE)
+  emergencyMessage String?
   appointments Appointment[]
   queues       QueueEntry[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   @@index([branchId, department])
+}
+
+enum DoctorEmergency {
+  NONE
+  DELAYED
+  LEAVE
 }
