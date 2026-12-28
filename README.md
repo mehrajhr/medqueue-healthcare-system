@@ -26,3 +26,9 @@ The Jest/Supertest integration suite exercises simultaneous appointment booking,
 4. Run `npm test` from `backend/`.
 
 The test setup refuses to start unless `TEST_DATABASE_URL` is present.
+
+## Frontend setup
+
+1. Copy `frontend/.env.example` to `frontend/.env.local`.
+2. From `frontend/`, run `npm install` and then `npm run dev`.
+3. Open `http://localhost:3000`. Set the API and Socket.io URLs in `.env.local` if the backend runs elsewhere.
