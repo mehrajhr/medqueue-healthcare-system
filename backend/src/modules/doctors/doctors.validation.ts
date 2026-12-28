@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const doctorListSchema = z.object({ query: z.object({ branchId: z.string().min(1).max(64).optional(), department: z.string().trim().min(2).max(80).optional() }) });
+export const doctorListSchema = z.object({ query: z.object({ branchId: z.string().min(1).max(64).optional(), department: z.string().trim().min(2).max(80).optional(), includeUnavailable: z.enum(['true', 'false']).optional() }) });
 export const createDoctorSchema = z.object({ body: z.object({
   name: z.string().trim().min(2).max(100), email: z.string().email().transform((value) => value.toLowerCase()), password: z.string().min(10).max(128),
   phone: z.string().trim().min(7).max(24).optional(), branchId: z.string().min(1).max(64), department: z.string().trim().min(2).max(80),

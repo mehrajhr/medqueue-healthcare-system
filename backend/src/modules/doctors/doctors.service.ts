@@ -7,8 +7,8 @@ import { recordAudit } from '../audit/audit.service';
 import type { CreateDoctorInput, DoctorListQuery, EmergencyInput } from './doctors.interface';
 
 export async function listDoctors(query: DoctorListQuery) {
-  return prisma.doctor.findMany({ where: { isAvailable: true, ...(query.branchId ? { branchId: query.branchId } : {}), ...(query.department ? { department: { equals: query.department, mode: 'insensitive' } } : {}) },
-    select: { id: true, department: true, specialty: true, slotDuration: true, schedule: true, emergency: true, emergencyMessage: true, branch: { select: { id: true, name: true, city: true } }, user: { select: { id: true, name: true } } }, orderBy: [{ department: 'asc' }, { user: { name: 'asc' } }] });
+  return prisma.doctor.findMany({ where: { ...(query.includeUnavailable ? {} : { isAvailable: true }), ...(query.branchId ? { branchId: query.branchId } : {}), ...(query.department ? { department: { equals: query.department, mode: 'insensitive' } } : {}) },
+    select: { id: true, department: true, specialty: true, slotDuration: true, schedule: true, isAvailable: true, emergency: true, emergencyMessage: true, branch: { select: { id: true, name: true, city: true } }, user: { select: { id: true, name: true } } }, orderBy: [{ department: 'asc' }, { user: { name: 'asc' } }] });
 }
 export async function getDoctorForUser(userId: string) {
   const doctor = await prisma.doctor.findUnique({ where: { userId }, select: { id: true, branchId: true, department: true, specialty: true, slotDuration: true, schedule: true, isAvailable: true, emergency: true, emergencyMessage: true, branch: { select: { id: true, name: true, city: true } }, user: { select: { id: true, name: true } } } });
