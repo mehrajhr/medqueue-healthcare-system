@@ -1,0 +1,10 @@
+import type { Request, Response } from 'express';
+import { catchAsync } from '../../utils/catchAsync';
+import { sendResponse } from '../../utils/sendResponse';
+import * as service from './queue.service';
+
+export const getQueue = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Live queue loaded.', await service.getQueue(req.params.doctorId, String(req.query.date))));
+export const getMine = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Your queue entries loaded.', await service.getMyQueue(req.user!.id, String(req.query.date))));
+export const callNext = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Next patient called.', await service.callNext(req.params.doctorId, String(req.query.date), req.user!)));
+export const complete = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Consultation completed.', await service.complete(req.params.entryId, req.user!)));
+export const noShow = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Patient marked no-show.', await service.noShow(req.params.entryId, req.user!)));
