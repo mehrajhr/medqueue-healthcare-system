@@ -1,0 +1,17 @@
+model Doctor {
+  id           String        @id @default(cuid())
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id])
+  branchId     String
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  department   String
+  specialty    String
+  slotDuration Int           @default(20)
+  isAvailable  Boolean       @default(true)
+  appointments Appointment[]
+  queues       QueueEntry[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([branchId, department])
+}
