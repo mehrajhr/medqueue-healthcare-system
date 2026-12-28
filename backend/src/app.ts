@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import authRoutes from './modules/auth/auth.route';
 import branchRoutes from './modules/branches/branches.route';
 import doctorRoutes from './modules/doctors/doctors.route';
+import appointmentRoutes from './modules/appointments/appointments.route';
 import { errorHandler } from './middlewares/errorHandler';
 
 export const app = express();
@@ -14,5 +15,6 @@ app.get('/health', (_request, response) => response.status(200).json({ status: '
 app.use('/api/auth', authRoutes);
 app.use('/api/branches', branchRoutes);
 app.use('/api/doctors', doctorRoutes);
+app.use('/api/appointments', appointmentRoutes);
 app.use((_req, res) => res.status(404).json({ success: false, message: 'Route not found.' }));
 app.use(errorHandler);
