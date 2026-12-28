@@ -5,4 +5,4 @@ import * as service from './appointments.service';
 
 export const book = catchAsync(async (req: Request, res: Response) => sendResponse(res, 201, 'Appointment booked.', await service.bookAppointment(req.user!.id, req.body)));
 export const list = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Appointments loaded.', await service.listAppointments(req.user!, req.query as { appointmentDate?: string; doctorId?: string; status?: 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW' })));
-export const cancel = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Appointment cancelled.', await service.cancelAppointment(req.params.appointmentId, req.user!)));
+export const cancel = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Appointment cancelled.', await service.cancelAppointment(String(req.params.appointmentId), req.user!)));
