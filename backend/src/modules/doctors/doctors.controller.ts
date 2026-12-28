@@ -4,6 +4,7 @@ import { sendResponse } from '../../utils/sendResponse';
 import * as service from './doctors.service';
 
 export const list = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Doctors loaded.', await service.listDoctors(req.query as { branchId?: string; department?: string })));
+export const me = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Doctor profile loaded.', await service.getDoctorForUser(req.user!.id)));
 export const create = catchAsync(async (req: Request, res: Response) => sendResponse(res, 201, 'Doctor created.', await service.createDoctor(req.body, req.user!.id)));
 export const updateSchedule = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Doctor schedule updated.', await service.updateSchedule(String(req.params.doctorId), req.user!.id, req.user!.role, req.body.schedule)));
 export const updateAvailability = catchAsync(async (req: Request, res: Response) => sendResponse(res, 200, 'Doctor availability updated.', await service.updateAvailability(String(req.params.doctorId), req.user!.id, req.user!.role, req.body.isAvailable)));

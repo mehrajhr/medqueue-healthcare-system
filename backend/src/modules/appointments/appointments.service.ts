@@ -46,7 +46,7 @@ function accessWhere(actor: AppointmentActor): Prisma.AppointmentWhereInput {
 }
 export async function listAppointments(actor: AppointmentActor, filter: AppointmentListFilter) {
   return prisma.appointment.findMany({ where: { AND: [accessWhere(actor), ...(filter.appointmentDate ? [{ appointmentDate: asDate(filter.appointmentDate) }] : []), ...(filter.doctorId ? [{ doctorId: filter.doctorId }] : []), ...(filter.status ? [{ status: filter.status as AppointmentStatus }] : [])] },
-    include: { doctor: { select: { id: true, department: true, specialty: true, user: { select: { name: true } }, branch: { select: { id: true, name: true } } } }, queueEntry: true }, orderBy: [{ appointmentDate: 'desc' }, { slotTime: 'asc' }] });
+    include: { doctor: { select: { id: true, department: true, specialty: true, user: { select: { name: true } }, branch: { select: { id: true, name: true } } } }, patient: { select: { id: true, name: true } }, queueEntry: true }, orderBy: [{ appointmentDate: 'desc' }, { slotTime: 'asc' }] });
 }
 export async function cancelAppointment(appointmentId: string, actor: AppointmentActor) {
   const result = await prisma.$transaction(async (tx) => {

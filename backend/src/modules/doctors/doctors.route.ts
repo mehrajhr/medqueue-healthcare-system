@@ -6,6 +6,7 @@ import { validateRequest } from '../../middlewares/validateRequest';
 import { availabilitySchema, createDoctorSchema, emergencySchema, doctorListSchema, scheduleSchema } from './doctors.validation';
 
 const router = Router();
+router.get('/me', authGuard, requireRoles(Role.DOCTOR), controller.me);
 router.get('/', validateRequest(doctorListSchema), controller.list);
 router.post('/', authGuard, requireRoles(Role.ADMIN), validateRequest(createDoctorSchema), controller.create);
 router.patch('/:doctorId/schedule', authGuard, requireRoles(Role.ADMIN, Role.DOCTOR), validateRequest(scheduleSchema), controller.updateSchedule);

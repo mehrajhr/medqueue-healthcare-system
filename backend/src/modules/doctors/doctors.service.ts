@@ -10,6 +10,11 @@ export async function listDoctors(query: DoctorListQuery) {
   return prisma.doctor.findMany({ where: { isAvailable: true, ...(query.branchId ? { branchId: query.branchId } : {}), ...(query.department ? { department: { equals: query.department, mode: 'insensitive' } } : {}) },
     select: { id: true, department: true, specialty: true, slotDuration: true, schedule: true, emergency: true, emergencyMessage: true, branch: { select: { id: true, name: true, city: true } }, user: { select: { id: true, name: true } } }, orderBy: [{ department: 'asc' }, { user: { name: 'asc' } }] });
 }
+export async function getDoctorForUser(userId: string) {
+  const doctor = await prisma.doctor.findUnique({ where: { userId }, select: { id: true, branchId: true, department: true, specialty: true, slotDuration: true, schedule: true, isAvailable: true, emergency: true, emergencyMessage: true, branch: { select: { id: true, name: true, city: true } }, user: { select: { id: true, name: true } } } });
+  if (!doctor) throw new AppError('Doctor profile not found.', 404, 'DOCTOR_NOT_FOUND');
+  return doctor;
+}
 export async function createDoctor(input: CreateDoctorInput, actorId: string) {
   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (existing) throw new AppError('An account with this email already exists.', 409, 'EMAIL_IN_USE');
