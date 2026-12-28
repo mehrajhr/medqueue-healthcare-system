@@ -15,3 +15,14 @@ Appointment booking and live queue management for multi-branch healthcare center
 4. Run `npm run dev` to start the API at `http://localhost:4000`.
 
 The Prisma schema is split across `backend/prisma/schema/`. The appointment unique constraint is a database-level guard against duplicate doctor/date/time bookings.
+
+## Backend integration tests
+
+The Jest/Supertest integration suite exercises simultaneous appointment booking, queue state transitions, and role/branch authorization against PostgreSQL. It creates uniquely named fixtures and removes those fixtures after the run.
+
+1. Create a **dedicated empty test database**; do not point the suite at a development or production database.
+2. Set `TEST_DATABASE_URL` in `backend/.env` to that database.
+3. Prepare its schema by setting `DATABASE_URL` to the same test URL in the shell and running `npm run db:push` from `backend/`.
+4. Run `npm test` from `backend/`.
+
+The test setup refuses to start unless `TEST_DATABASE_URL` is present.
