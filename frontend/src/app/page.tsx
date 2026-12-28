@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Clock3, MapPin, ShieldCheck } from 'lucide-react';
+import { BranchFinder } from '@/components/public/BranchFinder';
 
 export default function HomePage() {
   return (
@@ -30,17 +31,7 @@ export default function HomePage() {
             <span className="inline-flex items-center gap-2"><Clock3 size={16} className="text-primary" />Live queue updates</span>
           </div>
         </div>
-        <div className="rounded-2xl border border-base-300 bg-white p-5 shadow-card sm:p-7">
-          <div className="flex items-start justify-between gap-4 border-b border-base-300 pb-5">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Find care</p><h2 className="mt-1.5 text-xl font-semibold tracking-tight text-secondary">Start with a location</h2></div>
-            <span className="rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary">2 branches</span>
-          </div>
-          <div className="mt-5 space-y-3">
-            <BranchPreview name="Chattogram Main Branch" detail="CDA Avenue · Chattogram" doctors="Cardiology, General Medicine" />
-            <BranchPreview name="Dhaka Dhanmondi Branch" detail="Road 7 · Dhaka" doctors="Pediatrics, Dermatology" />
-          </div>
-          <Link href="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-teal-800">Browse available doctors <ArrowRight size={16} /></Link>
-        </div>
+        <BranchFinder />
       </section>
       <footer className="border-t border-base-300 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
@@ -49,13 +40,4 @@ export default function HomePage() {
       </footer>
     </main>
   );
-}
-
-function BranchPreview({ name, detail, doctors }: { name: string; detail: string; doctors: string }) {
-  return <article className="rounded-xl border border-base-300 bg-white p-4 transition-colors hover:border-primary/35">
-    <div className="flex items-start gap-3">
-      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-base-200 text-primary"><MapPin size={17} /></span>
-      <div className="min-w-0"><h3 className="font-semibold text-secondary">{name}</h3><p className="mt-1 text-sm text-slate-500">{detail}</p><p className="mt-2 text-xs text-slate-600">{doctors}</p></div>
-    </div>
-  </article>;
 }

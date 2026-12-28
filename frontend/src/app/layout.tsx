@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
   title: 'MedQueue | Care, on schedule',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="medqueue"><body>{children}</body></html>;
+  return <html lang="en" data-theme="medqueue"><body>{children}<Toaster position="top-right" richColors /></body></html>;
 }
